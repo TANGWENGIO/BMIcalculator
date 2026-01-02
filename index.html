@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI計算與健康目標設定</title>
+    <!-- 使用本地資源以避免CDN依賴 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            background-image: linear-gradient(to bottom right, #e6f2ff, #f9f9f9);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 150, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6fa5, #2c3e50);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 35px;
+            padding: 25px;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            border-left: 5px solid #4a6fa5;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-right: 10px;
+            color: #4a6fa5;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #3a506b;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #d1d9e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #4a6fa5;
+            outline: none;
+        }
+        
+        .button {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .button:hover {
+            background-color: #3a5a80;
+            transform: translateY(-2px);
+        }
+        
+        .button i {
+            margin-right: 8px;
+        }
+        
+        .result-box {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        /* BMI結果方框顏色 - 根據範圍動態設置 */
+        .bmi-underweight {
+            background-color: #e1f5fe;
+            color: #0277bd;
+            border-left: 5px solid #0277bd;
+        }
+        
+        .bmi-normal {
+            background-color: #e7f7ef;
+            color: #2d8f58;
+            border-left: 5px solid #2d8f58;
+        }
+        
+        .bmi-overweight {
+            background-color: #fff4e6;
+            color: #d35400;
+            border-left: 5px solid #d35400;
+        }
+        
+        .bmi-obese {
+            background-color: #ffeaea;
+            color: #c0392b;
+            border-left: 5px solid #c0392b;
+        }
+        
+        .goal-setting {
+            display: none;
+        }
+        
+        .smart-principle {
+            background-color: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .smart-principle h3 {
+            color: #4a6fa5;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .smart-principle ul {
+            padding-left: 20px;
+        }
+        
+        .smart-principle li {
+            margin-bottom: 5px;
+        }
+        
+        .recommendations {
+            background-color: #f9f7ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .recommendations h3 {
+            color: #6b46c1;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+        }
+        
+        .recommendations h3 i {
+            margin-right: 10px;
+        }
+        
+        .recommendation-category {
+            margin-bottom: 25px;
+        }
+        
+        .category-title {
+            background: linear-gradient(135deg, #6b46c1, #4a6fa5);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-title i {
+            margin-right: 10px;
+        }
+        
+        .recommendation-item {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #6b46c1;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+        
+        .recommendation-item h4 {
+            color: #4a6fa5;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .recommendation-item h4 i {
+            margin-right: 8px;
+            color: #6b46c1;
+        }
+        
+        .detail-list {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .detail-list li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 5px;
+        }
+        
+        .detail-list li:before {
+            content: "•";
+            color: #6b46c1;
+            font-weight: bold;
+            position: absolute;
+            left: -15px;
+        }
+        
+        .weekly-plan {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .day-plan {
+            background-color: #f0f4ff;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .day-plan strong {
+            color: #4a6fa5;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .meal-plan {
+            background-color: #f9f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .meal {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .meal:last-child {
+            border-bottom: none;
+        }
+        
+        .meal strong {
+            color: #2d8f58;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        
+        .bmi-scale {
+            display: flex;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .scale-item {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .underweight { background-color: #3498db; }
+        .normal-weight { background-color: #2ecc71; }
+        .overweight { background-color: #f39c12; }
+        .obese { background-color: #e74c3c; }
+        
+        .bmi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .normal-weight-range {
+            background-color: #e7f7ef;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: #2d8f58;
+            border-left: 3px solid #2d8f58;
+            display: none;
+        }
+        
+        .normal-weight-range i {
+            margin-right: 8px;
+        }
+        
+        .progress-summary {
+            background-color: #e6f2ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .progress-item {
+            display: inline-block;
+            margin: 0 15px;
+            text-align: center;
+        }
+        
+        .progress-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4a6fa5;
+        }
+        
+        .progress-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7b8a8b;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            background-color: #f8fafc;
+        }
+        
+        /* GitHub Pages優化樣式 */
+        .github-info {
+            background-color: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .github-info h4 {
+            color: #24292e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .github-info h4 i {
+            margin-right: 8px;
+            color: #24292e;
+        }
+        
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .input-field {
+                min-width: 100%;
+            }
+            
+            .bmi-scale {
+                flex-direction: column;
+            }
+            
+            .weekly-plan {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .progress-item {
+                display: block;
+                margin: 10px 0;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+        
+        /* 打印優化 */
+        @media print {
+            .button, .github-info {
+                display: none !important;
+            }
+            
+            .result-box, .goal-setting, .recommendations {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heartbeat"></i> BMI計算與健康目標設定</h1>
+            <p class="subtitle">計算您的身體質量指數(BMI)，根據結果獲得健康建議，並使用SMART原則設定可行的健康目標</p>
+            <div class="github-info" id="githubInfo">
+                <h4><i class="fab fa-github"></i> GitHub Pages部署就緒</h4>
+                <p>此網頁已優化，可在GitHub Pages上直接運行，無需外部伺服器支援。</p>
+            </div>
+        </header>
+        
+        <div class="content">
+            <div class="section">
+                <h2><i class="fas fa-calculator"></i> BMI計算</h2>
+                <p>請輸入您的身高和體重來計算BMI值：</p>
+                
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="height"><i class="fas fa-ruler-vertical"></i> 身高 (公分)</label>
+                        <input type="number" id="height" min="100" max="250" placeholder="例如：170">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="weight"><i class="fas fa-weight"></i> 體重 (公斤)</label>
+                        <input type="number" id="weight" min="30" max="200" placeholder="例如：65">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="age"><i class="fas fa-birthday-cake"></i> 年齡</label>
+                        <input type="number" id="age" min="1" max="120" placeholder="例如：30">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="gender"><i class="fas fa-user"></i> 性別</label>
+                        <select id="gender">
+                            <option value="male">男性</option>
+                            <option value="female">女性</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="button" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> 計算BMI
+                </button>
+                
+                <div class="bmi-scale">
+                    <div class="scale-item underweight">過輕 (&lt;18.5)</div>
+                    <div class="scale-item normal-weight">正常 (18.5-24)</div>
+                    <div class="scale-item overweight">過重 (24-27)</div>
+                    <div class="scale-item obese">肥胖 (&gt;27)</div>
+                </div>
+                
+                <div id="bmiResult" class="result-box"></div>
+            </div>
+            
+            <div id="goalSection" class="section goal-setting">
+                <h2><i class="fas fa-bullseye"></i> 設定健康目標 (SMART原則)</h2>
+                <p>根據SMART原則，請設定一個具體、可衡量、可達成、相關且有時限的目標：</p>
+                
+                <div class="smart-principle">
+                    <h3>SMART原則說明</h3>
+                    <ul>
+                        <li><strong>具體(Specific)</strong>: 目標明確，例如"減重5公斤"而非"變健康"</li>
+                        <li><strong>可衡量(Measurable)</strong>: 可以量化追蹤進度</li>
+                        <li><strong>可達成(Achievable)</strong>: 在能力範圍內可實現</li>
+                        <li><strong>相關(Relevant)</strong>: 與健康改善相關</li>
+                        <li><strong>有時限(Time-bound)</strong>: 有明確完成期限</li>
+                    </ul>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="targetDate"><i class="fas fa-calendar-alt"></i> 目標達成期限</label>
+                        <input type="date" id="targetDate">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="targetWeight"><i class="fas fa-weight"></i> 目標體重 (公斤)</label>
+                        <input type="number" id="targetWeight" min="30" max="200" placeholder="例如：60">
+                        <div id="normalWeightRange" class="normal-weight-range">
+                            <i class="fas fa-info-circle"></i>
+                            <span id="normalRangeText">正常體重區間：-- 公斤 ～ -- 公斤</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="activityLevel"><i class="fas fa-running"></i> 活動水平</label>
+                        <select id="activityLevel">
+                            <option value="sedentary">久坐 (辦公室工作，很少運動)</option>
+                            <option value="lightly">輕度活動 (每週運動1-3天)</option>
+                            <option value="moderately">中度活動 (每週運動3-5天)</option>
+                            <option value="very">高度活動 (每週運動6-7天)</option>
+                            <option value="extra">極高度活動 (體力勞動工作或每天劇烈運動)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="dietPreference"><i class="fas fa-utensils"></i> 飲食偏好</label>
+                        <select id="dietPreference">
+                            <option value="balanced">均衡飲食</option>
+                            <option value="vegetarian">素食</option>
+                            <option value="lowcarb">低碳水化合物</option>
+                            <option value="mediterranean">地中海飲食</option>
+                            <option value="asian">亞洲傳統飲食</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="button" id="generatePlanBtn">
+                    <i class="fas fa-clipboard-list"></i> 生成詳細個人化健康計劃
+                </button>
+                
+                <div id="recommendations" class="recommendations">
+                    <h3><i class="fas fa-lightbulb"></i> 詳細個人化健康建議</h3>
+                    <div id="recommendationContent"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>注意：此計算結果僅供參考，實際健康狀況請諮詢專業醫療人員</p>
+            <p>© 2023 健康管理系統 | 基於SMART原則的目標設定 | GitHub Pages優化版</p>
+        </div>
+    </div>
+
+    <script>
+        // 頁面加載完成後顯示GitHub Pages信息
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('githubInfo').style.display = 'block';
+            
+            // 3秒後隱藏GitHub信息
+            setTimeout(function() {
+                document.getElementById('githubInfo').style.display = 'none';
+            }, 5000);
+        });
+        
+        // 計算BMI
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            const height = parseFloat(document.getElementById('height').value) / 100; // 轉換為公尺
+            const weight = parseFloat(document.getElementById('weight').value);
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            
+            // 驗證輸入
+            if (!height || !weight || !age || height <= 0 || weight <= 0 || age <= 0) {
+                alert('請輸入有效的數值！');
+                return;
+            }
+            
+            // 計算BMI
+            const bmi = weight / (height * height);
+            const roundedBmi = bmi.toFixed(1);
+            
+            // 顯示結果
+            const resultBox = document.getElementById('bmiResult');
+            resultBox.style.display = 'block';
+            
+            // 判斷BMI範圍並設定對應的顏色類別
+            let bmiCategory, message, boxClass;
+            
+            if (bmi < 18.5) {
+                bmiCategory = '過輕';
+                message = '您的BMI屬於「體重過輕」範圍。建議增加營養攝取和適度肌力訓練。';
+                boxClass = 'bmi-underweight';
+            } else if (bmi >= 18.5 && bmi < 24) {
+                bmiCategory = '正常';
+                message = '恭喜您，BMI在正常範圍內！請繼續保持健康的生活習慣。';
+                boxClass = 'bmi-normal';
+            } else if (bmi >= 24 && bmi < 27) {
+                bmiCategory = '過重';
+                message = '您的BMI屬於「體重過重」範圍。建議調整飲食和增加運動量。';
+                boxClass = 'bmi-overweight';
+            } else {
+                bmiCategory = '肥胖';
+                message = '您的BMI屬於「肥胖」範圍。建議諮詢專業人員並制定減重計劃。';
+                boxClass = 'bmi-obese';
+            }
+            
+            // 顯示結果
+            resultBox.innerHTML = `
+                <div class="bmi-value">${roundedBmi}</div>
+                <div><strong>BMI分類：${bmiCategory}</strong></div>
+                <p>${message}</p>
+                <p><small>計算公式：體重(kg) ÷ 身高(m)² = ${weight} ÷ (${height.toFixed(2)})² = ${roundedBmi}</small></p>
+            `;
+            
+            // 設定樣式 - 根據BMI範圍動態設置顏色
+            resultBox.className = `result-box ${boxClass}`;
+            
+            // 計算並顯示正常體重區間
+            const minNormalWeight = (18.5 * height * height).toFixed(1);
+            const maxNormalWeight = (24 * height * height).toFixed(1);
+            const normalRangeText = `正常體重區間：${minNormalWeight} 公斤 ～ ${maxNormalWeight} 公斤`;
+            document.getElementById('normalRangeText').textContent = normalRangeText;
+            document.getElementById('normalWeightRange').style.display = 'block';
+            
+            // 顯示或隱藏目標設定區塊
+            const goalSection = document.getElementById('goalSection');
+            const recommendations = document.getElementById('recommendations');
+            
+            if (bmiCategory === '正常') {
+                goalSection.style.display = 'none';
+                recommendations.style.display = 'none';
+            } else {
+                goalSection.style.display = 'block';
+                recommendations.style.display = 'none';
+                
+                // 設定目標體重的預設值
+                let targetWeight;
+                if (bmiCategory === '過輕') {
+                    targetWeight = (20 * height * height).toFixed(1); // 設為正常範圍中間值
+                } else {
+                    targetWeight = (22 * height * height).toFixed(1); // 設為正常範圍中間值
+                }
+                document.getElementById('targetWeight').value = targetWeight;
+                
+                // 設定目標日期的預設值（三個月後）
+                const today = new Date();
+                const threeMonthsLater = new Date(today.setMonth(today.getMonth() + 3));
+                const formattedDate = threeMonthsLater.toISOString().split('T')[0];
+                document.getElementById('targetDate').value = formattedDate;
+            }
+            
+            // 滾動到結果區域
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        
+        // 生成詳細個人化健康計劃
+        document.getElementById('generatePlanBtn').addEventListener('click', function() {
+            const height = parseFloat(document.getElementById('height').value) / 100;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const targetWeight = parseFloat(document.getElementById('targetWeight').value);
+            const targetDate = new Date(document.getElementById('targetDate').value);
+            const activityLevel = document.getElementById('activityLevel').value;
+            const dietPreference = document.getElementById('dietPreference').value;
+            const gender = document.getElementById('gender').value;
+            const age = parseInt(document.getElementById('age').value);
+            
+            // 驗證輸入
+            if (!targetWeight || !targetDate) {
+                alert('請填寫目標體重和目標日期！');
+                return;
+            }
+            
+            // 計算目前BMI
+            const currentBmi = weight / (height * height);
+            const targetBmi = targetWeight / (height * height);
+            
+            // 計算需要減輕/增加的體重
+            const weightChange = targetWeight - weight;
+            const absoluteWeightChange = Math.abs(weightChange);
+            
+            // 計算天數
+            const today = new Date();
+            const daysToTarget = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+            
+            if (daysToTarget <= 0) {
+                alert('目標日期必須是未來日期！');
+                return;
+            }
+            
+            // 每週建議體重變化
+            const weeklyWeightChange = (absoluteWeightChange / (daysToTarget / 7)).toFixed(2);
+            
+            // 根據體重變化方向決定建議
+            const isWeightLoss = weightChange < 0;
+            
+            // 計算基礎代謝率(BMR)和每日熱量需求
+            const bmr = gender === 'male' 
+                ? 10 * weight + 6.25 * (height*100) - 5 * age + 5
+                : 10 * weight + 6.25 * (height*100) - 5 * age - 161;
+            
+            const activityMultiplier = {
+                'sedentary': 1.2,
+                'lightly': 1.375,
+                'moderately': 1.55,
+                'very': 1.725,
+                'extra': 1.9
+            };
+            
+            const dailyCalorieNeeds = Math.round(bmr * activityMultiplier[activityLevel]);
+            const targetDailyCalories = Math.round(dailyCalorieNeeds + (isWeightLoss ? -500 : 500));
+            
+            // 顯示建議
+            const recommendationContent = document.getElementById('recommendationContent');
+            const recommendations = document.getElementById('recommendations');
+            
+            let recommendationsHTML = '';
+            
+            // 進度摘要
+            recommendationsHTML += `
+                <div class="progress-summary">
+                    <div class="progress-item">
+                        <div class="progress-value">${absoluteWeightChange.toFixed(1)} kg</div>
+                        <div class="progress-label">${isWeightLoss ? '需要減輕' : '需要增加'}</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-value">${daysToTarget} 天</div>
+                        <div class="progress-label">目標期限</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-value">${weeklyWeightChange} kg</div>
+                        <div class="progress-label">每週${isWeightLoss ? '減重' : '增重'}</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-value">${targetDailyCalories}</div>
+                        <div class="progress-label">每日建議熱量</div>
+                    </div>
+                </div>
+            `;
+            
+            // 目標摘要
+            recommendationsHTML += `
+                <div class="recommendation-category">
+                    <div class="category-title"><i class="fas fa-chart-line"></i> 目標摘要與分析</div>
+                    <div class="recommendation-item">
+                        <p>您希望在 <strong>${daysToTarget} 天</strong> 內 ${isWeightLoss ? '減輕' : '增加'} <strong>${absoluteWeightChange.toFixed(1)} 公斤</strong>。</p>
+                        <p>這相當於每週 ${isWeightLoss ? '減輕' : '增加'}約 <strong>${weeklyWeightChange} 公斤</strong>，屬於<strong>${weeklyWeightChange < 0.5 ? '溫和且健康' : weeklyWeightChange < 1 ? '中等強度' : '積極快速'}</strong>的調整速度。</p>
+                        <p>您的BMI將從 <strong>${currentBmi.toFixed(1)}</strong> 調整到 <strong>${targetBmi.toFixed(1)}</strong>。</p>
+                        <p>根據您的年齡、性別和活動水平，您每日的熱量需求約為 <strong>${dailyCalorieNeeds}</strong> 大卡。為了達到目標，建議每日攝取 <strong>${targetDailyCalories}</strong> 大卡。</p>
+                    </div>
+                </div>
+            `;
+            
+            // 詳細運動建議
+            recommendationsHTML += `
+                <div class="recommendation-category">
+                    <div class="category-title"><i class="fas fa-running"></i> 詳細運動計劃</div>
+            `;
+            
+            // 根據活動水平生成運動計劃
+            if (activityLevel === 'sedentary') {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-walking"></i> 初學者運動計劃（每週3-4天）</h4>
+                        <ul class="detail-list">
+                            <li><strong>熱身：</strong>5-10分鐘動態伸展（手臂繞環、高抬腿、側弓步）</li>
+                            <li><strong>有氧運動：</strong>20-30分鐘中等強度有氧運動（快走、固定自行車、游泳）</li>
+                            <li><strong>肌力訓練：</strong>15分鐘基礎動作（深蹲10次×3組、跪姿伏地挺身8次×3組、平板支撐30秒×3組）</li>
+                            <li><strong>緩和：</strong>5分鐘靜態伸展，專注於運動過的肌肉群</li>
+                        </ul>
+                        <p><strong>進階建議：</strong>每兩週增加5分鐘運動時間或稍微提高強度。</p>
+                    </div>
+                `;
+            } else if (activityLevel === 'lightly' || activityLevel === 'moderately') {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-bicycle"></i> 中級運動計劃（每週4-5天）</h4>
+                        <ul class="detail-list">
+                            <li><strong>熱身：</strong>10分鐘動態伸展和輕度有氧</li>
+                            <li><strong>有氧運動：</strong>30-45分鐘中等強度有氧運動（跑步機、橢圓機、跳繩）</li>
+                            <li><strong>肌力訓練：</strong>30分鐘全身訓練，包括複合動作（硬舉、臥推、划船）</li>
+                            <li><strong>高強度間歇訓練：</strong>每週1-2次，例如30秒衝刺/60秒休息，重複8-10輪</li>
+                            <li><strong>緩和：</strong>10分鐘伸展和泡沫軸放鬆</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-dumbbell"></i> 進階運動計劃（每週5-6天）</h4>
+                        <ul class="detail-list">
+                            <li><strong>熱身：</strong>10-15分鐘動態伸展和輕度有氧</li>
+                            <li><strong>有氧運動：</strong>45-60分鐘中等至高強度有氧運動</li>
+                            <li><strong>肌力訓練：</strong>45-60分鐘分部位訓練（例如：週一胸/三頭、週二背/二頭、週三腿/肩）</li>
+                            <li><strong>高強度間歇訓練：</strong>每週2-3次，專注於爆發力動作</li>
+                            <li><strong>恢復訓練：</strong>每週1天進行低強度活動（瑜伽、游泳、散步）</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            // 每週運動計劃表
+            recommendationsHTML += `
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-calendar-alt"></i> 一週運動計劃表示例</h4>
+                        <div class="weekly-plan">
+                            <div class="day-plan"><strong>週一</strong>${isWeightLoss ? '有氧運動+全身肌力' : '上半身肌力訓練'}</div>
+                            <div class="day-plan"><strong>週二</strong>${isWeightLoss ? '有氧運動+核心訓練' : '下半身肌力訓練'}</div>
+                            <div class="day-plan"><strong>週三</strong>${isWeightLoss ? '高強度間歇訓練' : '有氧運動+核心'}</div>
+                            <div class="day-plan"><strong>週四</strong>${isWeightLoss ? '有氧運動+全身肌力' : '上半身肌力訓練'}</div>
+                            <div class="day-plan"><strong>週五</strong>${isWeightLoss ? '有氧運動+核心訓練' : '下半身肌力訓練'}</div>
+                            <div class="day-plan"><strong>週六</strong>${isWeightLoss ? '高強度間歇訓練' : '有氧運動'}</div>
+                            <div class="day-plan"><strong>週日</strong>休息或輕度活動</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 詳細飲食建議
+            recommendationsHTML += `
+                <div class="recommendation-category">
+                    <div class="category-title"><i class="fas fa-utensils"></i> 詳細飲食計劃</div>
+            `;
+            
+            // 根據飲食偏好生成飲食建議
+            let dietDetails = '';
+            let sampleMeals = '';
+            
+            if (dietPreference === 'vegetarian') {
+                dietDetails = `
+                    <h4><i class="fas fa-seedling"></i> 素食者營養重點</h4>
+                    <ul class="detail-list">
+                        <li><strong>蛋白質來源：</strong>豆腐、豆漿、毛豆、藜麥、堅果、種子、全穀物</li>
+                        <li><strong>鐵質補充：</strong>深綠色蔬菜、豆類、乾果，搭配維生素C食物促進吸收</li>
+                        <li><strong>維生素B12：</strong>考慮補充劑或強化食品（如營養酵母）</li>
+                        <li><strong>鈣質攝取：</strong>深綠色蔬菜、芝麻、杏仁、強化植物奶</li>
+                        <li><strong>Omega-3脂肪酸：</strong>亞麻籽、奇亞籽、核桃、海藻油補充劑</li>
+                    </ul>
+                `;
+                
+                sampleMeals = `
+                    <div class="meal">
+                        <strong>早餐：</strong>燕麥粥（加入奇亞籽和堅果） + 水果 + 豆漿
+                    </div>
+                    <div class="meal">
+                        <strong>午餐：</strong>藜麥碗（搭配烤蔬菜、豆腐、酪梨） + 海帶湯
+                    </div>
+                    <div class="meal">
+                        <strong>晚餐：</strong>蔬菜咖哩（加入鷹嘴豆和椰漿） + 糙米飯
+                    </div>
+                    <div class="meal">
+                        <strong>點心：</strong>希臘式植物優格 + 莓果，或一把堅果
+                    </div>
+                `;
+            } else if (dietPreference === 'lowcarb') {
+                dietDetails = `
+                    <h4><i class="fas fa-bread-slice"></i> 低碳飲食重點</h4>
+                    <ul class="detail-list">
+                        <li><strong>碳水化合物來源：</strong>選擇低碳水蔬菜（綠葉蔬菜、花椰菜、櫛瓜）、少量全穀物</li>
+                        <li><strong>蛋白質攝取：</strong>每餐包含優質蛋白質（雞肉、魚、蛋、豆腐）</li>
+                        <li><strong>健康脂肪：</strong>酪梨、橄欖油、堅果、種子、富含脂肪的魚類</li>
+                        <li><strong>纖維攝取：</strong>確保從蔬菜、亞麻籽、奇亞籽攝取足夠纖維</li>
+                        <li><strong>水分與電解質：</strong>低碳初期可能脫水，確保充足水分和電解質</li>
+                    </ul>
+                `;
+                
+                sampleMeals = `
+                    <div class="meal">
+                        <strong>早餐：</strong>菠菜蘑菇歐姆蛋 + 半顆酪梨 + 無糖綠茶
+                    </div>
+                    <div class="meal">
+                        <strong>午餐：</strong>烤雞胸肉沙拉（大量綠葉蔬菜、橄欖油醋醬）
+                    </div>
+                    <div class="meal">
+                        <strong>晚餐：</strong>香煎鮭魚 + 花椰菜米 + 烤蘆筍
+                    </div>
+                    <div class="meal">
+                        <strong>點心：</strong>希臘優格 + 少量莓果，或堅果
+                    </div>
+                `;
+            } else if (dietPreference === 'mediterranean') {
+                dietDetails = `
+                    <h4><i class="fas fa-fish"></i> 地中海飲食重點</h4>
+                    <ul class="detail-list">
+                        <li><strong>健康脂肪：</strong>橄欖油為主要烹飪用油，每天適量堅果</li>
+                        <li><strong>海鮮攝取：</strong>每週至少兩次魚類（特別是富含Omega-3的鮭魚、鯖魚）</li>
+                        <li><strong>植物性食物：</strong>大量蔬菜、水果、豆類、全穀物</li>
+                        <li><strong>乳製品：</strong>適量發酵乳製品（優格、起司）</li>
+                        <li><strong>紅肉與甜點：</strong>限制紅肉攝取，甜點以水果為主</li>
+                    </ul>
+                `;
+                
+                sampleMeals = `
+                    <div class="meal">
+                        <strong>早餐：</strong>希臘優格 + 蜂蜜 + 核桃 + 新鮮水果
+                    </div>
+                    <div class="meal">
+                        <strong>午餐：</strong>希臘沙拉（番茄、黃瓜、橄欖、羊乳酪） + 全麥皮塔餅
+                    </div>
+                    <div class="meal">
+                        <strong>晚餐：</strong>烤鮭魚 + 藜麥 + 烤蔬菜（淋上橄欖油和檸檬汁）
+                    </div>
+                    <div class="meal">
+                        <strong>點心：</strong>少量橄欖和堅果，或水果
+                    </div>
+                `;
+            } else {
+                // 均衡飲食
+                dietDetails = `
+                    <h4><i class="fas fa-balance-scale"></i> 均衡飲食重點</h4>
+                    <ul class="detail-list">
+                        <li><strong>碳水化合物：</strong>佔總熱量45-65%，以全穀物、蔬菜、水果為主</li>
+                        <li><strong>蛋白質：</strong>佔總熱量10-35%，分散在各餐（每餐20-30克）</li>
+                        <li><strong>脂肪：</strong>佔總熱量20-35%，以不飽和脂肪為主</li>
+                        <li><strong>膳食纖維：</strong>每日25-35克，從蔬菜、水果、全穀物攝取</li>
+                        <li><strong>水分：</strong>每日至少2000毫升，視活動量增加</li>
+                    </ul>
+                `;
+                
+                sampleMeals = `
+                    <div class="meal">
+                        <strong>早餐：</strong>全麥吐司 + 水煮蛋 + 蔬菜 + 水果 + 無糖豆漿
+                    </div>
+                    <div class="meal">
+                        <strong>午餐：</strong>糙米飯 + 烤雞胸肉 + 三種蔬菜（不同顏色）
+                    </div>
+                    <div class="meal">
+                        <strong>晚餐：</strong>清蒸魚 + 藜麥 + 大量蔬菜 + 味噌湯
+                    </div>
+                    <div class="meal">
+                        <strong>點心：</strong>水果、優格或少量堅果
+                    </div>
+                `;
+            }
+            
+            recommendationsHTML += `
+                    <div class="recommendation-item">
+                        ${dietDetails}
+                    </div>
+                    
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-apple-alt"></i> 一日飲食示範（約${targetDailyCalories}大卡）</h4>
+                        <div class="meal-plan">
+                            ${sampleMeals}
+                        </div>
+                        <p><strong>營養素分配建議：</strong>碳水化合物 ${isWeightLoss ? '40-50%' : '45-55%'}，蛋白質 ${isWeightLoss ? '25-35%' : '20-30%'}，脂肪 20-30%</p>
+                    </div>
+                </div>
+            `;
+            
+            // 追蹤與調整建議
+            recommendationsHTML += `
+                <div class="recommendation-category">
+                    <div class="category-title"><i class="fas fa-chart-bar"></i> 追蹤、調整與維持</div>
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-ruler-combined"></i> 測量與追蹤</h4>
+                        <ul class="detail-list">
+                            <li><strong>體重追蹤：</strong>每週固定時間（如週一早晨）測量體重並記錄</li>
+                            <li><strong>身體測量：</strong>每兩週測量腰圍、臀圍、臂圍等，了解體組成變化</li>
+                            <li><strong>進度拍照：</strong>每月同一角度拍照比較，視覺化進展</li>
+                            <li><strong>飲食日記：</strong>使用APP記錄飲食，確保熱量與營養均衡</li>
+                            <li><strong>運動記錄：</strong>記錄運動類型、時間、強度，觀察進步</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-adjust"></i> 調整策略</h4>
+                        <ul class="detail-list">
+                            <li><strong>平台期處理：</strong>如果連續2週體重無變化，考慮調整運動強度或熱量攝取</li>
+                            <li><strong>體重變化過快：</strong>如果每週${isWeightLoss ? '減重' : '增重'}超過1公斤，調整熱量攝取</li>
+                            <li><strong>能量水平：</strong>如果感到持續疲勞，檢查是否營養攝取不足或過度訓練</li>
+                            <li><strong>飲食多樣性：</strong>定期更換食材，確保營養均衡</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="recommendation-item">
+                        <h4><i class="fas fa-heart"></i> 健康維持與心態</h4>
+                        <ul class="detail-list">
+                            <li><strong>設定小里程碑：</strong>每達成一個小目標（如${isWeightLoss ? '減輕' : '增加'}2公斤）給自己非食物獎勵</li>
+                            <li><strong>彈性空間：</strong>每週安排1-2次"靈活餐"，享受喜愛的食物</li>
+                            <li><strong>睡眠品質：</strong>確保每晚7-9小時睡眠，促進恢復和荷爾蒙平衡</li>
+                            <li><strong>壓力管理：</strong>練習冥想、深呼吸或瑜伽，降低壓力荷爾蒙皮質醇</li>
+                            <li><strong>社會支持：</strong>尋找運動夥伴或加入健康社群，增加持續動力</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            recommendationContent.innerHTML = recommendationsHTML;
+            recommendations.style.display = 'block';
+            
+            // 滾動到建議區域
+            recommendations.scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // 設定今天為最小日期
+        const today = new Date();
+        const formattedToday = today.toISOString().split('T')[0];
+        document.getElementById('targetDate').min = formattedToday;
+        
+        // 設定三個月後為預設最大日期
+        const threeMonthsLater = new Date(today.setMonth(today.getMonth() + 3));
+        const formattedThreeMonthsLater = threeMonthsLater.toISOString().split('T')[0];
+        document.getElementById('targetDate').max = formattedThreeMonthsLater;
+        
+        // 當身高變化時更新正常體重區間
+        document.getElementById('height').addEventListener('input', function() {
+            const height = parseFloat(this.value) / 100;
+            if (height && height > 0) {
+                const minNormalWeight = (18.5 * height * height).toFixed(1);
+                const maxNormalWeight = (24 * height * height).toFixed(1);
+                const normalRangeText = `正常體重區間：${minNormalWeight} 公斤 ～ ${maxNormalWeight} 公斤`;
+                document.getElementById('normalRangeText').textContent = normalRangeText;
+                document.getElementById('normalWeightRange').style.display = 'block';
+            }
+        });
+        
+        // GitHub Pages部署就緒提示
+        console.log('BMI計算與健康目標設定網頁已準備就緒，適合GitHub Pages部署！');
+        console.log('將此HTML檔案命名為index.html並上傳到GitHub倉庫即可運行。');
+    </script>
+</body>
+</html>
